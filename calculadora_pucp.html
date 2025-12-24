@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>WIKIPROMEDIO</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Karla:wght@300;400;600&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+
+<style>
+body{
+  font-family:'Karla', sans-serif;
+  background:linear-gradient(180deg,#ffe3ec,#ffd1e1);
+  display:flex;
+  justify-content:center;
+  padding:40px;
+}
+
+.contenedor{
+  background:#fff5fa;
+  padding:35px;
+  border-radius:28px;
+  width:520px;
+  box-shadow:0 20px 45px rgba(216,27,96,0.25);
+}
+
+h1{
+  text-align:center;
+  font-family:'Montserrat', sans-serif;
+  font-size:48px;
+  font-weight:800;
+  color:#c2185b;
+  letter-spacing:4px;
+  margin-bottom:12px;
+}
+
+.descripcion{
+  text-align:center;
+  font-size:15px;
+  color:#ad1457;
+  margin-bottom:35px;
+}
+
+h2{
+  color:#c2185b;
+  font-size:18px;
+  margin-top:35px;
+  letter-spacing:1px;
+}
+
+p{
+  font-size:14px;
+  color:#ad1457;
+}
+
+.fila{
+  display:flex;
+  gap:10px;
+  margin-bottom:10px;
+}
+
+input{
+  flex:1;
+  padding:10px;
+  border-radius:14px;
+  border:1px solid #f8bbd0;
+  background:#fff0f6;
+  font-family:'Karla', sans-serif;
+}
+
+button{
+  width:100%;
+  padding:11px;
+  border:none;
+  border-radius:18px;
+  background:#f06292;
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+  margin-top:12px;
+}
+
+button:hover{
+  background:#ec407a;
+}
+
+.acciones{
+  display:flex;
+  gap:10px;
+}
+
+.resultado{
+  margin-top:15px;
+  text-align:center;
+  font-weight:600;
+  color:#880e4f;
+  white-space:pre-line;
+}
+
+.motivacion{
+  margin-top:10px;
+  font-size:13px;
+  font-style:italic;
+  opacity:0.75;
+  color:#ad1457;
+  text-align:center;
+}
+
+.recordatorio{
+  margin-top:14px;
+  font-size:13px;
+  color:#ad1457;
+}
+</style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+<h1>WIKIPROMEDIO</h1>
+<div class="descripcion">
+¡Tu esfuerzo merece claridad! Calcula tus promedios con precisión y proyecta tu camino académico con confianza.
+</div>
+
+<!-- WIKIMETA -->
+<h2>WIKIMETA</h2>
+<p>
+¡Sin sorpresas al final del ciclo! Calcula con precisión el puntaje que necesitas en tu próximo examen para asegurar tu aprobación.
+</p>
+
+<div id="notasFaltante">
+  <div class="fila">
+    <input type="number" min="0" max="20" step="0.1" placeholder="Nota respectiva">
+    <input type="number" min="0" max="100" step="0.1" placeholder="Peso %">
+  </div>
+</div>
+
+<div class="acciones">
+  <button onclick="agregarFila('notasFaltante')">+ Agregar</button>
+  <button onclick="quitarFila('notasFaltante')">− Quitar</button>
+</div>
+
+<button onclick="calcularFaltante()">¿Cuánto necesito?</button>
+<div class="resultado" id="resultadoFaltante"></div>
+<div class="motivacion" id="motivacionFaltante"></div>
+
+<!-- PROMEDIO GENERAL -->
+<h2>DESCUBRE TU PROMEDIO GENERAL EN EL CURSO</h2>
+<p>
+En los casilleros adjunta tus notas y su respectivo peso en porcentaje, recuerda que la suma total de porcentajes debe ser 100%.
+</p>
+
+<div id="notasPromedio">
+  <div class="fila">
+    <input type="number" min="0" max="20" step="0.1" placeholder="Nota respectiva">
+    <input type="number" min="0" max="100" step="0.1" placeholder="Peso %">
+  </div>
+</div>
+
+<div class="acciones">
+  <button onclick="agregarFila('notasPromedio')">+ Agregar</button>
+  <button onclick="quitarFila('notasPromedio')">− Quitar</button>
+</div>
+
+<button onclick="calcularPromedio()">¡Conoce tu promedio!</button>
+<div class="resultado" id="resultadoPromedio"></div>
+<div class="motivacion" id="motivacionPromedio"></div>
+
+<div class="recordatorio">
+RECUERDA: Si quieres utilizar la herramienta para calcular tu CRAest, se recomienda utilizar tus notas exactas con decimales si es que así fuesen.
+</div>
+
+</div>
+
+<script>
+function agregarFila(id){
+  const cont=document.getElementById(id);
+  const fila=document.createElement("div");
+  fila.className="fila";
+  fila.innerHTML=`
+    <input type="number" min="0" max="20" step="0.1" placeholder="Nota respectiva">
+    <input type="number" min="0" max="100" step="0.1" placeholder="Peso %">
+  `;
+  cont.appendChild(fila);
+}
+
+function quitarFila(id){
+  const cont=document.getElementById(id);
+  if(cont.children.length>1) cont.removeChild(cont.lastChild);
+}
+
+function calcularPromedio(){
+  const filas=document.querySelectorAll("#notasPromedio .fila");
+  let suma=0,peso=0;
+
+  filas.forEach(f=>{
+    const n=parseFloat(f.children[0].value);
+    const p=parseFloat(f.children[1].value);
+    if(!isNaN(n)&&!isNaN(p)){
+      suma+=n*p;
+      peso+=p;
+    }
+  });
+
+  if(peso!==100){
+    document.getElementById("resultadoPromedio").innerText="Los porcentajes deben sumar 100%.";
+    return;
+  }
+
+  const prom=suma/100;
+  document.getElementById("resultadoPromedio").innerText=`Promedio final: ${prom.toFixed(2)}`;
+
+  document.getElementById("motivacionPromedio").innerText=
+    prom>=10.5
+    ? "¡Vas por excelente camino! Has asegurado tu aprobación, ahora el siguiente paso es superar tus propias metas <3"
+    : "Este no es el final del camino, sino un momento para ajustar el rumbo. Mantén el enfoque y sigue adelante; tu meta sigue estando a tu alcance.";
+}
+
+function calcularFaltante(){
+  const filas=document.querySelectorAll("#notasFaltante .fila");
+  let suma=0,pesoUsado=0;
+
+  filas.forEach(f=>{
+    const n=parseFloat(f.children[0].value);
+    const p=parseFloat(f.children[1].value);
+    if(!isNaN(n)&&!isNaN(p)){
+      suma+=n*p;
+      pesoUsado+=p;
+    }
+  });
+
+  const pesoRestante=100-pesoUsado;
+  const objetivo=10.5;
+
+  if(pesoRestante<=0){
+    document.getElementById("resultadoFaltante").innerText="No quedan evaluaciones pendientes.";
+    return;
+  }
+
+  const notaNecesaria=((objetivo*100)-suma)/pesoRestante;
+
+  document.getElementById("resultadoFaltante").innerText=
+    `Peso restante: ${pesoRestante}%\nNota necesaria para aprobar: ${notaNecesaria.toFixed(2)}`;
+
+  let msg="";
+  if(notaNecesaria<=0){
+    msg="¡Ya lo lograste! Tu esfuerzo previo ha dado frutos, ya tienes el curso aprobado. Ahora que la presión desapareció, ¿por qué no vas por una nota histórica?";
+  }else if(notaNecesaria<10){
+    msg="¡Un último empujón! Solo necesitas un puntaje sencillo en tu próxima evaluación para aprobar. Respira tranquilo y aprovecha esta ventaja para alcanzar una nota aún mejor.";
+  }else{
+    msg="El reto es grande, pero tu potencial lo es más. Estás frente a la evaluación decisiva del ciclo. Es momento de concentrar toda tu energía y demostrar de qué eres capaz. ¡Tú puedes lograrlo!";
+  }
+
+  document.getElementById("motivacionFaltante").innerText=msg;
+}
+</script>
+
+</body>
+</html>
